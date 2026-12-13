@@ -1,5 +1,6 @@
-/* Helvetica Neue is now declared in main_free.css, next to Charter, so the
-   @font-face block that used to live here has moved there. */
+/* The page chrome every site on this template shares -- body face, monospace,
+   hero buttons, venue line, cover frame, footnote -- lives at the end of
+   main_free.css. This file holds only what is specific to this paper. */
 
 /* ===================================================================
    Additions for the two-token AI-detection site.
@@ -18,12 +19,6 @@
 }
 
 .neo-sans{font-family:var(--sans)}
-tt, code, kbd, samp{
-  font-family:var(--mono);
-  font-size:1.05em;
-  font-feature-settings:"liga" 0,"calt" 0;
-}
-tt{background:none;padding:0}
 
 /* the two trained tokens, set apart wherever they appear inline */
 .tok{
@@ -33,12 +28,6 @@ tt{background:none;padding:0}
 }
 .tok.ai{color:#8c3b31;border-color:#efdcd9;background:#fdf6f5}
 .tok.real{color:#1f6b45;border-color:#d8e8e0;background:#f4faf7}
-
-/* inline svg icon inside .button.icon, sized like the font-awesome glyphs */
-.button.icon .neo-btn-icon{
-  height:1.05em;width:auto;padding-left:.5em;padding-bottom:1px;
-  box-sizing:content-box;flex:none;
-}
 
 /* ---------- figure cards ---------- */
 .figure-card{
@@ -53,15 +42,6 @@ tt{background:none;padding:0}
   margin:12px 0 0 0;padding:0;text-align:center;font-weight:600;
   font-size:80%;line-height:1.3;color:#2d3436;
 }
-
-/* hero cover frame, matching the reference sites' demo frame */
-.cover-frame{
-  width:100%;background:rgba(255,255,255,0.9);border-radius:12px;overflow:hidden;
-  box-shadow:0 1px 6px rgba(0,0,0,0.12), inset 0 0 0 1px rgba(255,255,255,0.6);
-  padding:14px;
-}
-.cover-frame img{display:block;width:100%;margin:0 0 10px 0;padding:0}
-.cover-frame img:last-child{margin-bottom:0}
 
 /* ---------- generic result table ---------- */
 .neo-table{
@@ -164,9 +144,6 @@ tt{background:none;padding:0}
 .stat .l{font-family:var(--sans);font-size:12.5px;color:var(--ink-2);margin-top:6px;
   line-height:1.35}
 
-/* ---------- footnote ---------- */
-.fnote{font-size:88%;color:#666}
-
 @media screen and (max-width:768px){
   .tz-chips{flex-wrap:wrap}
   .figure-row{flex-direction:column;gap:20px}
@@ -179,25 +156,8 @@ tt{background:none;padding:0}
   .verb-grid{flex-direction:column}
 }
 
-/* Citation block: main_free.css already gives `pre code` the #fafafa slab the
-   other sites on this template show, so the block needs no card of its own --
-   only the size and colour highlight.js would otherwise have set. */
-div.container.blog pre code{
-  font-size:13.5px;line-height:1.5;color:var(--ink);white-space:pre;
-}
-
 /* subscripted token names in the inline formula */
 sub tt{font-size:.85em}
-
-/* The Clarity template is a deliberately single-theme (light) design: it paints
-   body white and defines no dark variants. Pin the scheme so form controls and
-   scrollbars don't get themed by a dark host, and set the body colour from the
-   same token set as the surfaces, so nothing is inherited from the embedder. */
-:root{color-scheme:light}
-/* main_free.css styles its own selectors but never sets a family on <body>,
-   so any element without an explicit rule fell back to the browser's default
-   serif. Pin the page's body face here so that can't happen again. */
-body{background-color:#fff;color:var(--ink);font-family:"Charter",Georgia,serif}
 
 /* ---------- animated teaser (assets/scripts/teaser.js) ---------- */
 /* Double-clicking the gaps between chips and figure used to select the whole
