@@ -140,10 +140,18 @@
     var wrap = document.createElement("div");
     wrap.className = "tz";
 
-    var chips = document.createElement("div");
-    chips.className = "tz-chips";
-    chips.setAttribute("role", "tablist");
-    chips.setAttribute("aria-label", "Walk through the method");
+    /* The stage switcher is the segmented control the LouvreSAE and
+       competency-gaps figures use: a grey track with a white thumb, here
+       sliding from stage to stage rather than jumping. */
+    var seg = document.createElement("div");
+    seg.className = "tz-seg";
+    seg.setAttribute("role", "tablist");
+    seg.setAttribute("aria-label", "Walk through the method");
+    var thumb = document.createElement("span");
+    thumb.className = "tz-thumb";
+    thumb.setAttribute("aria-hidden", "true");
+    seg.appendChild(thumb);
+    var tabs = [];
 
     var svg = el("svg", {
       viewBox: "0 0 " + W + " " + H, width: "100%", role: "img",
@@ -316,7 +324,7 @@
     text("AI-generated if > 0", sx, MCY + 43,
          { size: 12, weight: 700, anchor: "start", fill: C.navy }, infer);
 
-    /* ---- chips + caption --------------------------------------------- */
+    /* ---- stage tabs + caption ---------------------------------------- */
     var note = document.createElement("p");
     note.className = "tz-note";
 
@@ -348,15 +356,40 @@
     STAGES.forEach(function (st, i) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "tz-chip";
+      b.className = "tz-tab";
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", i === 0 ? "true" : "false");
-      b.innerHTML = '<span class="tz-n">' + (i + 1) + "</span>" + st.chip;
+      b.tabIndex = i === 0 ? 0 : -1;
+      b.textContent = st.chip;
       b.addEventListener("click", function () { go(i, true); });
-      chips.appendChild(b);
+      b.addEventListener("keydown", function (e) {
+        var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        var n = (i + step + STAGES.length) % STAGES.length;
+        tabs[n].focus();
+        go(n, true);
+      });
+      seg.appendChild(b);
+      tabs.push(b);
     });
 
-    wrap.appendChild(chips);
+    /* The thumb is sized and placed from the tab it sits under, so tabs can
+       keep their natural widths. `instant` skips the slide: used for the
+       first paint and when the column is resized. */
+    function placeThumb(instant) {
+      var b = tabs[cur];
+      if (!b || !b.offsetWidth) return;
+      if (instant) thumb.style.transition = "none";
+      thumb.style.width = b.offsetWidth + "px";
+      thumb.style.transform = "translateX(" + b.offsetLeft + "px)";
+      if (instant) {
+        void thumb.offsetWidth;          /* commit the jump before restoring the slide */
+        thumb.style.transition = "";
+      }
+    }
+
+    wrap.appendChild(seg);
     wrap.appendChild(svg);
     wrap.appendChild(note);
     mount.innerHTML = "";
@@ -369,13 +402,16 @@
 
     function go(i, byClick) {
       if (byClick) { held = true; clearTimeout(timer); }
+      var first = cur < 0;
       cur = i;
       var st = STAGES[i].key;
 
-      Array.prototype.forEach.call(chips.children, function (c, j) {
+      tabs.forEach(function (c, j) {
         c.classList.toggle("on", j === i);
         c.setAttribute("aria-selected", j === i ? "true" : "false");
+        c.tabIndex = j === i ? 0 : -1;
       });
+      placeThumb(first);
       note.innerHTML = noteHTML(i);
 
       train.setAttribute("opacity", st === "train" ? 1 : 0);
@@ -409,10 +445,14 @@
 
     reserveNoteHeight();
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(reserveNoteHeight);   /* metrics shift once Charter lands */
+      document.fonts.ready.then(function () {          /* metrics shift once the fonts land */
+        reserveNoteHeight();
+        placeThumb(true);
+      });
     }
     var rz;
     window.addEventListener("resize", function () {
+      placeThumb(true);
       clearTimeout(rz);
       rz = setTimeout(reserveNoteHeight, 150);
     });

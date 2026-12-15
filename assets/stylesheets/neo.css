@@ -145,7 +145,6 @@
   line-height:1.35}
 
 @media screen and (max-width:768px){
-  .tz-chips{flex-wrap:wrap}
   .figure-row{flex-direction:column;gap:20px}
   .figure-card{max-width:100% !important;padding:12px}
   .container.blog p.caption{max-width:100% !important}
@@ -160,44 +159,45 @@
 sub tt{font-size:.85em}
 
 /* ---------- animated teaser (assets/scripts/teaser.js) ---------- */
-/* Double-clicking the gaps between chips and figure used to select the whole
-   block and flood it with the selection colour; only the caption is worth
-   selecting, so the rest opts out. */
-.tz{display:flex;flex-direction:column;gap:10px;container-type:inline-size;
+/* Double-clicking the gaps between the tabs and the figure used to select the
+   whole block and flood it with the selection colour; only the caption is
+   worth selecting, so the rest opts out. The teaser fills the hero panel:
+   tabs at the top, caption at the bottom, the drawing centred between. */
+.tz{display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+  height:100%;container-type:inline-size;
   position:relative;                 /* the caption probe measures against this */
   -webkit-user-select:none;user-select:none}
 .tz-note{-webkit-user-select:text;user-select:text}
 .tz-svg{display:block;width:100%;height:auto;overflow:visible}
 .tz-svg text{fill:var(--ink)}
 
-/* the chips must stay on one line inside a column whose width changes with
-   the viewport, so they are sized against the figure's own width rather than
-   the viewport's; the clamps stop them growing or shrinking past legibility */
-.tz-chips{display:flex;flex-wrap:nowrap;gap:clamp(3px,1.1cqw,6px)}
-.tz-n{
+/* Stage tabs: the segmented control of the LouvreSAE and competency-gaps
+   figures (grey track, white thumb, 13px semibold), with a thumb that slides
+   to the current stage instead of jumping. teaser.js sizes and places the
+   thumb from the active tab, so each tab keeps its natural width. The type
+   is sized against the figure's own width so the four labels stay on one
+   line in a narrow column; the clamp stops it shrinking past legibility. */
+.tz-seg{
+  position:relative;display:flex;align-items:stretch;flex:none;
+  height:38px;padding:3px;border-radius:999px;background:#f1f1f1;
+}
+.tz-thumb{
+  position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:999px;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.03);
+  transition:transform .45s cubic-bezier(.65,0,.35,1),width .45s cubic-bezier(.65,0,.35,1);
+}
+.tz-tab{
+  position:relative;z-index:1;flex:1 1 auto;min-width:0;
   display:inline-flex;align-items:center;justify-content:center;
-  width:clamp(12px,3.6cqw,17px);height:clamp(12px,3.6cqw,17px);
-  border-radius:50%;flex:none;
-  background:rgba(0,0,0,.07);color:var(--ink-2);
-  font-size:clamp(7.5px,2.2cqw,10.5px);font-weight:700;
-  font-variant-numeric:tabular-nums;
-  transition:background .18s ease,color .18s ease;
+  height:auto;margin:0;padding:0 clamp(5px,2.4cqw,14px);
+  border:none;border-radius:999px;background:transparent;
+  font-family:var(--sans);font-size:clamp(10.5px,2.9cqw,13px);font-weight:600;
+  letter-spacing:.05px;text-transform:none;white-space:nowrap;
+  color:#6a6a6a;cursor:pointer;transition:color .25s ease;
 }
-.tz-chip.on .tz-n{background:rgba(255,255,255,.22);color:#fff}
-.tz-chip{
-  display:inline-flex;align-items:center;justify-content:flex-start;
-  gap:clamp(3px,1.2cqw,6px);
-  font-family:var(--sans);font-size:clamp(8.5px,2.55cqw,12px);
-  font-weight:600;letter-spacing:0;
-  text-transform:none;white-space:nowrap;flex:0 1 auto;min-width:0;
-  color:var(--ink-2);background:rgba(255,255,255,.62);border:1px solid rgba(0,0,0,.09);
-  border-radius:999px;cursor:pointer;text-align:left;
-  padding:clamp(3px,1cqw,5px) clamp(5px,2cqw,10px) clamp(3px,1cqw,5px) clamp(3px,1cqw,5px);
-  transition:background .18s ease,color .18s ease,border-color .18s ease;
-}
-.tz-chip:hover{background:#fff;color:var(--ink)}
-.tz-chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.tz-chip:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.tz-tab:hover,.tz-tab:active{background:transparent;opacity:1;color:#222}
+.tz-tab.on{color:#111}
+.tz-tab:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
 
 .tz-note{
   font-family:var(--sans);font-size:clamp(11.5px,2.9cqw,13.5px);
@@ -247,7 +247,7 @@ sub tt{font-size:.85em}
   .tz-anim-train .tz-slot-ai rect,
   .tz-anim-train .tz-slot-real rect,
   .tz-anim-train .tz-loss path{animation:none}
-  .tz-layer,.tz-slot,.tz-ties{transition:none}
+  .tz-layer,.tz-slot,.tz-ties,.tz-thumb{transition:none}
 }
 
 /* ---------- three-panel method figure ---------- */
@@ -319,113 +319,6 @@ sub tt{font-size:.85em}
   .sb-v{font-size:13.5px}
   .sb-line.ours .sb-v{font-size:14px}
   .sb-v span{font-size:9px}
-}
-
-/* ---------- animated teaser (assets/scripts/teaser.js) ---------- */
-/* Double-clicking the gaps between chips and figure used to select the whole
-   block and flood it with the selection colour; only the caption is worth
-   selecting, so the rest opts out. */
-.tz{display:flex;flex-direction:column;gap:10px;container-type:inline-size;
-  position:relative;                 /* the caption probe measures against this */
-  -webkit-user-select:none;user-select:none}
-.tz-note{-webkit-user-select:text;user-select:text}
-.tz-svg{display:block;width:100%;height:auto;overflow:visible}
-.tz-svg text{fill:var(--ink)}
-
-/* the chips must stay on one line inside a column whose width changes with
-   the viewport, so they are sized against the figure's own width rather than
-   the viewport's; the clamps stop them growing or shrinking past legibility */
-.tz-chips{display:flex;flex-wrap:nowrap;gap:clamp(3px,1.1cqw,6px)}
-.tz-n{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:clamp(12px,3.6cqw,17px);height:clamp(12px,3.6cqw,17px);
-  border-radius:50%;flex:none;
-  background:rgba(0,0,0,.07);color:var(--ink-2);
-  font-size:clamp(7.5px,2.2cqw,10.5px);font-weight:700;
-  font-variant-numeric:tabular-nums;
-  transition:background .18s ease,color .18s ease;
-}
-.tz-chip.on .tz-n{background:rgba(255,255,255,.22);color:#fff}
-.tz-chip{
-  display:inline-flex;align-items:center;justify-content:flex-start;
-  gap:clamp(3px,1.2cqw,6px);
-  font-family:var(--sans);font-size:clamp(8.5px,2.55cqw,12px);
-  font-weight:600;letter-spacing:0;
-  text-transform:none;white-space:nowrap;flex:0 1 auto;min-width:0;
-  color:var(--ink-2);background:rgba(255,255,255,.62);border:1px solid rgba(0,0,0,.09);
-  border-radius:999px;cursor:pointer;text-align:left;
-  padding:clamp(3px,1cqw,5px) clamp(5px,2cqw,10px) clamp(3px,1cqw,5px) clamp(3px,1cqw,5px);
-  transition:background .18s ease,color .18s ease,border-color .18s ease;
-}
-.tz-chip:hover{background:#fff;color:var(--ink)}
-.tz-chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.tz-chip:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
-
-.tz-note{
-  font-family:var(--sans);font-size:clamp(11.5px,2.9cqw,13.5px);
-  line-height:1.5;color:var(--ink-2);margin:2px 0 0;min-height:4.1em;
-  overflow:hidden;
-}
-.tz-note .tz-t{font-family:var(--mono);font-size:.94em}
-.tz-note .tz-r{color:#1f6b45}
-.tz-note .tz-a{color:#8c3b31}
-
-/* stage cross-fades */
-.tz-layer{transition:opacity .45s ease}
-.tz-slot{transition:opacity .45s ease}
-.tz-ties{transition:opacity .45s ease}
-
-/* the two rows land in the dictionary */
-@keyframes tzPop{
-  0%{transform:translateY(-9px) scaleY(.35);opacity:0}
-  60%{transform:translateY(0) scaleY(1.12);opacity:1}
-  100%{transform:translateY(0) scaleY(1);opacity:1}
-}
-.tz-slot.tz-pop{animation:tzPop .62s cubic-bezier(.2,.9,.3,1.2) both;transform-origin:center 240px}
-
-/* gradient arriving in the two trained rows */
-@keyframes tzCharge{
-  0%,100%{filter:none}
-  50%{filter:drop-shadow(0 0 5px rgba(232,80,58,.55))}
-}
-.tz-anim-train .tz-slot-ai rect,
-.tz-anim-train .tz-slot-real rect{animation:tzCharge 1.9s ease-in-out infinite}
-.tz-anim-train .tz-slot-real rect{animation-delay:.25s}
-
-/* the loss arrows pushing up into those rows */
-@keyframes tzRise{0%{opacity:.25;transform:translateY(5px)}50%{opacity:1;transform:translateY(0)}100%{opacity:.25;transform:translateY(5px)}}
-.tz-anim-train .tz-loss path{animation:tzRise 1.9s ease-in-out infinite}
-
-/* modality currently being pushed through the backbone */
-.tz-mod rect{transition:stroke .3s ease,fill .3s ease}
-.tz-mod text{transition:fill .3s ease}
-.tz-mod.on rect{stroke:var(--navy);fill:#eef4fb}
-.tz-mod.on text{fill:var(--navy)}
-.tz-mod .tz-art{transition:opacity .3s ease;opacity:.75}
-.tz-mod.on .tz-art{opacity:1}
-
-@media (prefers-reduced-motion: reduce){
-  .tz-slot.tz-pop{animation:none}
-  .tz-anim-train .tz-slot-ai rect,
-  .tz-anim-train .tz-slot-real rect,
-  .tz-anim-train .tz-loss path{animation:none}
-  .tz-layer,.tz-slot,.tz-ties{transition:none}
-}
-
-/* ---------- three-panel method figure ---------- */
-/* Fig. 1 ships as three separate images with their baked-in headings cropped
-   off, so the panel rules are gone and the labels below are real text. */
-.panel-row{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;align-items:stretch}
-.panel{margin:0;display:flex;flex-direction:column;gap:9px;height:100%}
-.panel-label{
-  font-family:var(--sans);font-size:14.5px;font-weight:700;color:var(--ink);
-  text-align:center;letter-spacing:.01em;
-}
-.panel .figure-card{padding:14px;display:flex;align-items:center;height:100%}
-.panel .figure-card img{width:100%}
-
-@media screen and (max-width:900px){
-  .panel-row{grid-template-columns:1fr;gap:22px}
 }
 
 /* ---------- compact results scoreboard ---------- */
