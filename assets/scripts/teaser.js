@@ -55,16 +55,16 @@
   var GY = 326;                                    /* grey callout row */
 
   var STAGES = [
-    { key: "frozen", chip: "Frozen",
+    { key: "frozen", chip: "Frozen backbone",
       note: "We start with a multimodal LLM and keep it frozen. Nothing inside it is trained, " +
             "including the embedding matrix it reads every token from." },
-    { key: "expand", chip: "Two new tokens",
+    { key: "expand", chip: "New tokens",
       note: "We add two new tokens (words) to its vocabulary, <REAL> and <AIGEN>, and give each " +
             "one a row in the vocabulary matrix. These two rows are the only part we train." },
     { key: "train", chip: "Training",
       note: "Every input is scored twice, once with each token. The loss compares the two scores " +
             "and updates those two rows." },
-    { key: "infer", chip: "Any modality",
+    { key: "infer", chip: "Inference",
       note: "Because multimodal LLMs work with various modalities in one shared space, the same " +
             "architecture works across all of them." }
   ];

@@ -64,6 +64,21 @@
 .neo-table .ci{font-size:11.5px;color:var(--ink-3);padding-left:.35em}
 .table-wrap{overflow-x:auto;background:var(--card);border:1.5px solid #dfe6e9;
   border-radius:10px;padding:16px 18px}
+/* A small table that would look stretched across the column (the plug-in
+   evaluation). On a wide screen the table and its caption share one width:
+   70% of the column, or more if the table needs it. The caption adds
+   nothing to that width (width:0) and stretches to it (min-width:100%). On
+   a phone they take the full column like every other figure, and the
+   table's headers may wrap. */
+.fig-narrow{width:fit-content;min-width:70%;max-width:100%;margin:0 auto}
+.fig-narrow .caption{box-sizing:border-box;width:0;min-width:100%}
+@media screen and (max-width:768px){
+  .fig-narrow{width:auto;min-width:0}
+  .fig-narrow .table-wrap{padding:12px}
+  .fig-narrow .neo-table{font-size:13px}
+  .fig-narrow .neo-table th{white-space:normal;vertical-align:bottom}
+  .fig-narrow .neo-table th,.fig-narrow .neo-table td{padding-left:.5em;padding-right:.5em}
+}
 
 /* ---------- transfer matrix ---------- */
 .matrix-wrap{overflow-x:auto;background:var(--card);border:1.5px solid #dfe6e9;
@@ -198,6 +213,12 @@ sub tt{font-size:.85em}
 .tz-tab:hover,.tz-tab:active{background:transparent;opacity:1;color:#222}
 .tz-tab.on{color:#111}
 .tz-tab:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+/* On the narrowest phones (under 360px) the four labels no longer fit on one
+   line with room between them, so "Frozen backbone" and "New tokens" break
+   onto two lines inside the same pill. */
+@container (max-width:280px){
+  .tz-tab{white-space:normal;min-width:min-content;line-height:1.15;text-align:center}
+}
 
 .tz-note{
   font-family:var(--sans);font-size:clamp(11.5px,2.9cqw,13.5px);
@@ -269,7 +290,7 @@ sub tt{font-size:.85em}
 /* ---------- results scoreboard ---------- */
 .scoreboard{
   background:var(--card);border:1.5px solid #dfe6e9;border-radius:10px;
-  padding:6px 20px 14px;font-family:var(--sans);
+  padding:6px 18px 14px;font-family:var(--sans);
 }
 .sb-head,.sb-line{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:16px;align-items:baseline}
 .sb-head{
@@ -287,7 +308,7 @@ sub tt{font-size:.85em}
 .sb-group .sb-mod{
   display:inline-flex;align-items:center;gap:7px;
   font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
-  color:var(--ink-2);
+  color:var(--ink-2);line-height:1.25;
 }
 .sb-group .sb-mod i{font-size:12px;color:var(--ink-3);width:14px;text-align:center}
 .sb-group .sb-ds{
@@ -301,11 +322,12 @@ sub tt{font-size:.85em}
   text-align:right;font-size:15px;font-weight:600;color:var(--ink);
   font-variant-numeric:tabular-nums;line-height:1.3;
 }
-/* intervals sit beside the number, not beneath it, so an "ours" row is no
-   taller than a baseline row */
+/* intervals sit beneath the number, so every number in a column ends at the
+   same right edge as the column's header and benchmark name */
 .sb-v span{
+  display:block;margin-top:1px;
   font-size:9.5px;font-weight:400;color:var(--ink-3);
-  letter-spacing:.01em;margin-left:4px;white-space:nowrap;
+  letter-spacing:.01em;white-space:nowrap;
 }
 .sb-line.ours{background:#f7f9fa;margin:1px -10px;padding:5px 10px}
 .sb-line.ours .sb-name{color:var(--ink);font-weight:700}
@@ -314,43 +336,10 @@ sub tt{font-size:.85em}
 
 @media screen and (max-width:600px){
   .sb-head,.sb-line,.sb-group{grid-template-columns:1fr 74px 74px;gap:7px}
-  .sb-v span{display:block;margin-left:0}
   .sb-name{font-size:12px}
   .sb-v{font-size:13.5px}
   .sb-line.ours .sb-v{font-size:14px}
   .sb-v span{font-size:9px}
-}
-
-/* ---------- compact results scoreboard ---------- */
-/* Replaces a 15-row table: one row per modality, ours against the strongest
-   baseline on that benchmark. The full table lives in the paper. */
-.scoreboard{
-  background:var(--card);border:1.5px solid #dfe6e9;border-radius:10px;
-  padding:6px 18px 14px;font-family:var(--sans);
-}
-.sb-head,.sb-row{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:14px;align-items:center}
-.sb-head{
-  font-size:10.5px;font-weight:700;letter-spacing:.045em;text-transform:uppercase;
-  color:var(--ink-3);padding:10px 0 8px;border-bottom:1.5px solid var(--ink);
-}
-.sb-head span:not(:first-child){text-align:right}
-.sb-row{padding:11px 0;border-bottom:1px solid var(--hair)}
-.sb-row:last-child{border-bottom:none}
-.sb-mod{font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.25}
-.sb-mod span{
-  display:block;font-size:11px;font-weight:400;color:var(--ink-3);
-  letter-spacing:.01em;margin-top:2px;
-}
-.sb-cell{text-align:right;line-height:1.2}
-.sb-cell b{font-size:19px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
-.sb-cell span{display:block;font-size:10.5px;color:var(--ink-3);margin-top:3px}
-.sb-cell.lead b{color:var(--pos)}
-.sb-cell.big b{font-size:22px}
-
-@media screen and (max-width:600px){
-  .sb-head,.sb-row{grid-template-columns:1fr 1fr;gap:8px}
-  .sb-head span:first-child{grid-column:1 / -1}
-  .sb-mod{grid-column:1 / -1;margin-bottom:4px}
 }
 
 /* modality marks: one icon language across the figure, the results table,
